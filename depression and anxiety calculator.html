@@ -1,0 +1,232 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Mental Health Assessment</title>
+    <style>
+        :root {
+            --primary: #4338ca;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --india-orange: #ff9933;
+            --border: #e2e8f0;
+            --success: #166534;
+            --warning: #9a3412;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container { width: 100%; max-width: 700px; }
+
+        header { text-align: center; margin-bottom: 30px; }
+        .progress-container { background: #e2e8f0; height: 10px; border-radius: 5px; margin: 20px 0; position: sticky; top: 10px; z-index: 10; }
+        #progress-bar { width: 0%; height: 100%; background: var(--primary); border-radius: 5px; transition: 0.3s; }
+
+        .card { background: var(--card); border-radius: 12px; padding: 25px; margin-bottom: 20px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        
+        .section-header { font-weight: 800; color: var(--primary); text-transform: uppercase; margin-bottom: 15px; font-size: 0.9rem; }
+        .question-text { font-size: 1.1rem; font-weight: 500; margin-bottom: 15px; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+        .option-item {
+            display: flex; align-items: center; padding: 12px; border: 1px solid var(--border);
+            border-radius: 8px; cursor: pointer; transition: 0.2s;
+        }
+        .option-item:hover { background: #f1f5f9; }
+        .option-item.active { border-color: var(--primary); background: #eef2ff; font-weight: 600; }
+        
+        input[type="radio"] { margin-right: 12px; transform: scale(1.1); }
+
+        .btn {
+            width: 100%; padding: 18px; border-radius: 10px; border: none;
+            font-size: 1.1rem; font-weight: 700; cursor: pointer; background: var(--primary); color: white;
+        }
+
+        .helpdesk { background: #fff8f1; border-left: 4px solid var(--india-orange); padding: 20px; border-radius: 8px; margin-top: 20px; text-align: left; }
+        .helpline-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 15px; }
+        .helpline-card { background: white; padding: 10px; border: 1px solid #fed7aa; border-radius: 6px; text-align: center; }
+        .helpline-num { display: block; font-weight: 800; color: #c2410c; font-size: 1.1rem; }
+
+        .severity-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: 700; margin-top: 5px; }
+
+        footer {
+            text-align: center;
+            margin: 40px 0 20px 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .dev-credit { margin-top: 10px; font-weight: 600; color: var(--text-dark); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="quiz-view">
+        <header>
+            <h1>Full Clinical Screening</h1>
+            <p>Validated PHQ-9 and GAD-7 Assessment</p>
+            <div class="progress-container"><div id="progress-bar"></div></div>
+        </header>
+
+        <form id="full-screener">
+            <div class="section-header">Part 1: Depression Assessment (PHQ-9)</div>
+            <div id="phq-questions"></div>
+
+            <hr style="margin: 40px 0; border: 1px dashed var(--border);">
+
+            <div class="section-header">Part 2: Anxiety Assessment (GAD-7)</div>
+            <div id="gad-questions"></div>
+
+            <button type="button" class="btn" onclick="processAllResults()">Generate Clinical Report</button>
+        </form>
+    </div>
+
+    <div id="result-view" class="hidden">
+        <div class="card" style="text-align:center;">
+            <h2>Assessment Summary</h2>
+            <div id="score-details" style="margin-bottom: 20px;"></div>
+            <div id="interpretation-box" style="padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: left;"></div>
+
+            <div class="helpdesk">
+                <h3 style="color: #c2410c; margin: 0;">🇮🇳 India Mental Health Support</h3>
+                <div class="helpline-grid">
+                    <div class="helpline-card"><strong>Tele-MANAS</strong><span class="helpline-num">14416</span></div>
+                    <div class="helpline-card"><strong>KIRAN Govt</strong><span class="helpline-num">18005990019</span></div>
+                    <div class="helpline-card"><strong>Vandrevala</strong><span class="helpline-num">9999666555</span></div>
+                </div>
+            </div>
+            <button class="btn" style="background: #64748b; margin-top: 20px;" onclick="location.reload()">Start New Check</button>
+        </div>
+    </div>
+
+    <footer>
+        <p><strong>Disclaimer:</strong> This tool provides a screening score based on your inputs. It is not a medical diagnosis. Always seek the advice of a psychiatrist, psychologist, or other qualified health provider.</p>
+        <p class="dev-credit">Developed by Darshan Torawane<br>Zarec.ltd</p>
+    </footer>
+</div>
+
+<script>
+    const phqQuestions = [
+        "Little interest or pleasure in doing things",
+        "Feeling down, depressed, or hopeless",
+        "Trouble falling or staying asleep, or sleeping too much",
+        "Feeling tired or having little energy",
+        "Poor appetite or overeating",
+        "Feeling bad about yourself — or that you are a failure",
+        "Trouble concentrating on things, such as reading the newspaper",
+        "Moving or speaking so slowly that other people could have noticed",
+        "Thoughts that you would be better off dead, or of hurting yourself"
+    ];
+
+    const gadQuestions = [
+        "Feeling nervous, anxious, or on edge",
+        "Not being able to stop or control worrying",
+        "Worrying too much about different things",
+        "Trouble relaxing",
+        "Being so restless that it is hard to sit still",
+        "Becoming easily annoyed or irritable",
+        "Feeling afraid as if something awful might happen"
+    ];
+
+    const options = ["Not at all", "Several days", "More than half the days", "Nearly every day"];
+
+    function renderQuestions() {
+        const phqContainer = document.getElementById('phq-questions');
+        const gadContainer = document.getElementById('gad-questions');
+        phqQuestions.forEach((q, i) => phqContainer.innerHTML += createQuestionHTML(q, 'phq' + i, i + 1));
+        gadQuestions.forEach((q, i) => gadContainer.innerHTML += createQuestionHTML(q, 'gad' + i, i + 10));
+    }
+
+    function createQuestionHTML(question, name, num) {
+        return `
+            <div class="card">
+                <p class="question-text">${num}. ${question}?</p>
+                <div class="options-grid">
+                    ${options.map((opt, val) => `
+                        <label class="option-item">
+                            <input type="radio" name="${name}" value="${val}" required onchange="updateProgress()">
+                            ${opt}
+                        </label>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    function updateProgress() {
+        const answered = new Set(Array.from(document.querySelectorAll('input[type="radio"]:checked')).map(r => r.name)).size;
+        document.getElementById('progress-bar').style.width = (answered / 16 * 100) + '%';
+        document.querySelectorAll('input[type="radio"]:checked').forEach(radio => {
+            radio.closest('.options-grid').querySelectorAll('.option-item').forEach(lbl => lbl.classList.remove('active'));
+            radio.parentElement.classList.add('active');
+        });
+    }
+
+    function getPHQSeverity(score) {
+        if (score <= 4) return { label: "Minimal Depression", class: "low" };
+        if (score <= 9) return { label: "Mild Depression", class: "low" };
+        if (score <= 14) return { label: "Moderate Depression", class: "high" };
+        if (score <= 19) return { label: "Moderately Severe Depression", class: "high" };
+        return { label: "Severe Depression", class: "high" };
+    }
+
+    function getGADSeverity(score) {
+        if (score <= 4) return { label: "Minimal Anxiety", class: "low" };
+        if (score <= 9) return { label: "Mild Anxiety", class: "low" };
+        if (score <= 14) return { label: "Moderate Anxiety", class: "high" };
+        return { label: "Severe Anxiety", class: "high" };
+    }
+
+    function processAllResults() {
+        const form = document.getElementById('full-screener');
+        const data = new FormData(form);
+        if (Array.from(data.keys()).length < 16) {
+            alert("Please complete all 16 questions.");
+            return;
+        }
+
+        let phqTotal = 0, gadTotal = 0;
+        for(let i=0; i<9; i++) phqTotal += parseInt(data.get('phq' + i));
+        for(let i=0; i<7; i++) gadTotal += parseInt(data.get('gad' + i));
+
+        const phq = getPHQSeverity(phqTotal);
+        const gad = getGADSeverity(gadTotal);
+
+        document.getElementById('quiz-view').classList.add('hidden');
+        document.getElementById('result-view').classList.remove('hidden');
+        window.scrollTo(0,0);
+
+        document.getElementById('score-details').innerHTML = `
+            <div style="margin-bottom: 10px;"><strong>PHQ-9 Score:</strong> ${phqTotal}/27 <br> <span class="severity-badge" style="background:#e2e8f0;">${phq.label}</span></div>
+            <div><strong>GAD-7 Score:</strong> ${gadTotal}/21 <br> <span class="severity-badge" style="background:#e2e8f0;">${gad.label}</span></div>
+        `;
+
+        const isHigh = (phq.class === "high" || gad.class === "high");
+        const interpDiv = document.getElementById('interpretation-box');
+        interpDiv.style.backgroundColor = isHigh ? "#fee2e2" : "#dcfce7";
+        interpDiv.innerHTML = `
+            <h3 style="margin-top:0; color:${isHigh ? '#991b1b' : '#166534'}">${isHigh ? 'Support Recommended' : 'Low Severity Detected'}</h3>
+            <p>Your results suggest <strong>${phq.label}</strong> and <strong>${gad.label}</strong>.</p>
+            <p>${isHigh ? 'We strongly recommend consulting a mental health professional for a detailed evaluation.' : 'Your symptoms appear to be in the lower range. Continue focusing on self-care and healthy routines.'}</p>
+        `;
+    }
+
+    renderQuestions();
+</script>
+</body>
+</html>
+
